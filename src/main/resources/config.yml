@@ -1,0 +1,110 @@
+# FallingTimber configuration format. Updated automatically; previous files are
+# backed up under plugins/BenjiLabs-FallingTimber/config-backups before migration.
+config-version: 5
+
+enabled: true
+sneak-to-bypass: true
+allow-creative: false
+same-log-type-only: true
+respect-other-plugins: true
+
+worlds:
+  # blacklist: enabled everywhere except listed worlds
+  # whitelist: disabled everywhere except listed worlds
+  mode: blacklist
+  list:
+    - creative
+    - plots
+
+detection:
+  minimum-logs: 3
+  minimum-leaves: 4
+  leaf-search-radius: 2
+  require-natural-leaves: true
+  require-rooted-tree: true
+
+  # Reject wide, flat formations that look more like floors or bridges.
+  reject-flat-formations: true
+
+  # Optional stricter check for doors, beds, chests, signs and workstations
+  # touching the logs. Disabled by default to avoid rejecting trees near homes.
+  reject-nearby-building-blocks: false
+  building-block-search-radius: 1
+
+  # Sized for 2x2 jungle trees, giant spruce and other large vanilla trees.
+  # Trees beyond these limits are rejected rather than only partially felled.
+  maximum-logs: 512
+  maximum-horizontal-radius: 20
+  maximum-vertical-distance: 128
+
+tools:
+  allowed-axes:
+    - WOODEN_AXE
+    - STONE_AXE
+    - COPPER_AXE
+    - IRON_AXE
+    - GOLDEN_AXE
+    - DIAMOND_AXE
+    - NETHERITE_AXE
+
+  # Conservatively estimates the durability required before starting a tree.
+  prevent-axe-breaking: true
+
+  # Optional namespaced enchantment, such as minecraft:efficiency. Blank means
+  # no enchantment is required.
+  required-enchantment: ''
+
+  # Optional exact custom axe name. Blank accepts any name.
+  required-custom-name: ''
+
+felling:
+  blocks-per-tick: 8
+  damage-axe: true
+  damage-per-extra-log: 1
+
+safety:
+  # Set to 0 to disable a safeguard.
+  minimum-tps: 16.0
+  cooldown-seconds: 1
+  maximum-trees-per-minute: 20
+  cancel-distance: 32
+
+feedback:
+  # Players may independently enable these messages with /timber debug.
+  show-rejection-reasons: false
+
+effects:
+  show-progress: true
+  sounds: true
+  particles: true
+
+replant:
+  enabled: false
+  delay-ticks: 40
+  support-two-by-two: true
+
+leaf-decay:
+  # Safely removes unsupported natural leaves after the logs have fallen.
+  # Player-placed leaves and leaves supported by another tree are untouched.
+  enabled: true
+  delay-ticks: 40
+  blocks-per-tick: 12
+  maximum-passes: 6
+  retry-delay-ticks: 10
+
+statistics:
+  enabled: true
+
+messages:
+  prefix: '&8[&bBenjiLabs &8| &2FallingTimber&8] &7'
+
+# Send one private chat line to the joining player.
+show-load-message: true
+
+# Enable after publishing a stable GitHub release with a vX.Y.Z tag.
+updates:
+  enabled: false
+  github-repository: 'BenJaminL11-AU/BenjiLabs-FallingTimber'
+  check-interval-hours: 6
+  # Only players with fallingtimber.update-notify see new versions.
+  notify-on-join: true
