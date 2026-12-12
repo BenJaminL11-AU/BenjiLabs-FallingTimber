@@ -1,0 +1,56 @@
+name: Publish reviewed v1.5.2 release
+
+# Run only on the initial addition of this file to the reviewed source commit.
+# Subsequent pushes cannot implicitly publish a new release.
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-reviewed.yml']
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'BenJaminL11-AU/BenjiLabs-FallingTimber' && github.event.before == '7156de73b84268ea33ecda3a940051673f9417e0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      SOURCE_COMMIT: '7156de73b84268ea33ecda3a940051673f9417e0'
+      ASSET: 'BenjiLabs-FallingTimber-1.5.2.jar'
+    steps:
+      - name: Check out the reviewed public source
+        run: |
+          git init -q
+          git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SOURCE_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - name: Build and run all checks on Java 25
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          ./gradlew --no-daemon clean build
+          echo "a1867913827528173569d8d5353d4d2e019358a6691845add83195113404cde5  build/libs/$ASSET" | sha256sum -c -
+      - name: Publish the verified JAR and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          Fells natural trees with an axe, with per-player settings, fast leaf decay and statistics.
+
+          ## What changed
+
+          - Tool checks run during felling. Leaf decay respects cancellation, and the plugin stops migration when configuration backup fails.
+          - Each joining player gets one private load message. Set `show-load-message` to `false` to hide it.
+          - Optional background checks compare stable GitHub release tags. Operator alerts are enabled only when update checking is switched on and a newer release has been detected.
+
+          ## Installation
+
+          Use Java 25 and Paper 26.4. Back up your world and plugins, stop Paper and replace earlier FallingTimber JARs with `BenjiLabs-FallingTimber-1.5.2.jar`. Keep the data folders and restart. See the [project README](https://github.com/BenJaminL11-AU/BenjiLabs-FallingTimber#readme) for configuration and permissions.
+
+          Built against Paper API 26.4 build 64 alpha. Automated checks covered startup, data migration and join messages using simulated server services. Test on a staging server before deploying to a live world.
+
+          **SHA-256** `a1867913827528173569d8d5353d4d2e019358a6691845add83195113404cde5`
+          NOTES
+          gh release create v1.5.2 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-FallingTimber v1.5.2" --notes-file "$RUNNER_TEMP/release.md" --latest
